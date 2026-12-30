@@ -1,0 +1,24 @@
+name: Check public pages
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check disclosures and public support
+        run: |
+          test -s styles.css
+          test -s favicon.svg
+          grep -F 'Send Beta Feedback' support/index.html
+          grep -F 'Erase All App Data' privacy/index.html
+          grep -F 'Optional YouTube videos' privacy/index.html
+          if grep -Ei '@|mailto:|placeholder|<script' index.html privacy/index.html support/index.html; then
+            exit 1
+          fi
